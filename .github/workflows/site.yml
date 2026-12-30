@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: ryantsullivan/canvas-design-system
-          ref: 06f9543c08dafb00c527aa022a445a0d1f6f684a
+          ref: 785958022f0a3fe3cec03e0f59b9b919b8c1fbd1
           path: design
       - uses: actions/setup-node@v4
         with:
