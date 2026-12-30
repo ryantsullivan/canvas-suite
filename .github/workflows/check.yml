@@ -1,0 +1,45 @@
+name: Check
+
+# Installs every listed plugin with the current Claude Code, as a person does. It also runs once a week, since a
+# plugin or Claude Code can change while this repository does not.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 13 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    name: Install every plugin on ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: Linux
+            runner: ubuntu-latest
+          - system: Windows
+            runner: windows-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --global @anthropic-ai/claude-code
+      - name: The list in this change
+        run: node scripts/check.mjs
+      - name: The published list
+        if: github.ref == 'refs/heads/main'
+        run: node scripts/check.mjs ryantsullivan/canvas-suite
