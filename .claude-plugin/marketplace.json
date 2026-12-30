@@ -1,0 +1,30 @@
+{
+  "name": "canvas-suite",
+  "description": "Live canvases for Claude Code. You and the AI work on the same document or spreadsheet at the same time.",
+  "owner": {
+    "name": "ryantsullivan",
+    "url": "https://github.com/ryantsullivan"
+  },
+  "plugins": [
+    {
+      "name": "doc-canvas",
+      "description": "Write documents with AI in a live canvas. Every document stays a plain Markdown file in your project, and exports to Word and PDF.",
+      "homepage": "https://github.com/ryantsullivan/doc-canvas",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/ryantsullivan/doc-canvas.git",
+        "ref": "release"
+      }
+    },
+    {
+      "name": "sheet-canvas",
+      "description": "Build and question spreadsheets with AI in a live canvas, and export native Excel files with live formulas.",
+      "homepage": "https://github.com/ryantsullivan/sheet-canvas",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/ryantsullivan/sheet-canvas.git",
+        "ref": "release"
+      }
+    }
+  ]
+}
