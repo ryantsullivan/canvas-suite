@@ -1,0 +1,64 @@
+# Builds the page of the whole suite, and publishes it from main to GitHub Pages.
+name: Suite site
+on:
+  pull_request:
+    paths: [README.md, 'site/**', .claude-plugin/marketplace.json, LICENSE, .github/workflows/site.yml]
+  push:
+    branches: [main]
+    paths: [README.md, 'site/**', .claude-plugin/marketplace.json, LICENSE, .github/workflows/site.yml]
+  # The words and pictures of each canvas come from its own repository, so look at them once a day.
+  schedule:
+    - cron: '23 9 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: suite
+      - uses: actions/checkout@v4
+        with:
+          repository: ryantsullivan/canvas-design-system
+          ref: 06f9543c08dafb00c527aa022a445a0d1f6f684a
+          path: design
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # A canvas with no site yet is left out. Any other answer than "not found" stops the build.
+      - name: Get the canvases that have a site
+        run: |
+          mkdir canvases
+          for name in doc-canvas deck-canvas sheet-canvas design-canvas motion-canvas; do
+            answer=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 "https://raw.githubusercontent.com/ryantsullivan/$name/main/site/site.json")
+            case $answer in
+              200) git clone -q --depth 1 --branch main "https://github.com/ryantsullivan/$name.git" "canvases/$name" ;;
+              404) echo "$name has no site yet" ;;
+              *) echo "$name answered $answer"; exit 1 ;;
+            esac
+          done
+      - run: node design/plugin/suite.mjs suite canvases --out site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+  publish:
+    name: Publish the site
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5

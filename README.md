@@ -85,6 +85,11 @@ explains how.
 checks that the plugin's server connects and its hooks run. It needs no account. The same check runs on Linux and
 Windows for each change here and once a week.
 
+The page at https://ryantsullivan.github.io/canvas-suite/ is built from this README, `site/site.json` and the site of each
+canvas, by `plugin/suite.mjs` in canvas-design-system. It is built again when this repository changes, and once a day. It takes
+the sections Install, Good to know and When something is wrong by their names, so keep those. `soon` in `site/site.json`
+says what is coming.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Each plugin has its own license in its repository.
