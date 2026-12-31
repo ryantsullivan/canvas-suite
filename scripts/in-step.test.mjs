@@ -44,7 +44,7 @@ function release(repo, day, version, from) {
 }
 
 test('says what is behind, and only after some time to follow', async () => {
-  for (const repo of ['canvas-suite', 'canvas-design-system', 'doc-canvas', 'deck-canvas', 'sheet-canvas', 'design-canvas', 'motion-canvas']) {
+  for (const repo of ['canvas-suite', 'canvas-design-system', 'doc-canvas', 'deck-canvas', 'sheet-canvas', 'dashboard-canvas', 'design-canvas', 'motion-canvas']) {
     mkdirSync(join(folder, repo));
     git(repo, 0, 'init', '-q', '-b', 'main');
   }
@@ -61,7 +61,7 @@ test('says what is behind, and only after some time to follow', async () => {
     'site/site.json': '{}',
   });
   release('doc-canvas', 0, '0.1.1', doc);
-  for (const repo of ['deck-canvas', 'sheet-canvas', 'design-canvas', 'motion-canvas']) commit(repo, 0, { ...copy, '.claude-plugin/plugin.json': '{}' });
+  for (const repo of ['deck-canvas', 'sheet-canvas', 'dashboard-canvas', 'design-canvas', 'motion-canvas']) commit(repo, 0, { ...copy, '.claude-plugin/plugin.json': '{}' });
 
   /** @type {Record<string, { sha: string, day: number }>} */
   const sites = { 'doc-canvas': { sha: doc, day: 0 }, 'canvas-suite': { sha: suite, day: 0 } };
@@ -108,7 +108,7 @@ test('says what is behind, and only after some time to follow', async () => {
   commit('canvas-design-system', 31, { 'src/one.ts': '2' });
   commit('canvas-design-system', 32, { 'plugin/names.mjs': '2' });
   assert.deepEqual(await at(37), []);
-  const behind = ['doc-canvas/shared', 'deck-canvas/shared', 'sheet-canvas/shared', 'design-canvas/shared', 'motion-canvas/shared'];
+  const behind = ['doc-canvas/shared', 'deck-canvas/shared', 'sheet-canvas/shared', 'dashboard-canvas/shared', 'design-canvas/shared', 'motion-canvas/shared'];
   assert.deepEqual(await at(38.5), behind);
   assert.deepEqual(await at(39.5), [...behind, 'canvas-suite/names.yml']);
 

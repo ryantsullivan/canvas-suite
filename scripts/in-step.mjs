@@ -21,7 +21,7 @@ const OWNER = 'ryantsullivan';
 const SUITE = 'canvas-suite';
 const DESIGN = 'canvas-design-system';
 /** Also those that are not released yet. One that marketplace.json lists is looked at anyway. */
-const CANVASES = ['doc-canvas', 'deck-canvas', 'sheet-canvas', 'design-canvas', 'motion-canvas'];
+const CANVASES = ['doc-canvas', 'deck-canvas', 'sheet-canvas', 'dashboard-canvas', 'design-canvas', 'motion-canvas'];
 const HOUR = 3600_000;
 const DAY = 24 * HOUR;
 export const GRACE = { release: 3 * DAY, listing: DAY, site: 3 * HOUR, suiteSite: 2 * DAY, shared: 7 * DAY };
