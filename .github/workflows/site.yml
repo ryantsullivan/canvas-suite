@@ -29,12 +29,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # A canvas with no site yet is left out. Any other answer than "not found" stops the build.
+      # A canvas whose site is not online yet is left out, since the page links to it. Any other answer than "not
+      # found" stops the build.
       - name: Get the canvases that have a site
         run: |
           mkdir canvases
           for name in doc-canvas deck-canvas sheet-canvas design-canvas motion-canvas; do
-            answer=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 "https://raw.githubusercontent.com/ryantsullivan/$name/main/site/site.json")
+            answer=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 "https://ryantsullivan.github.io/$name/")
             case $answer in
               200) git clone -q --depth 1 --branch main "https://github.com/ryantsullivan/$name.git" "canvases/$name" ;;
               404) echo "$name has no site yet" ;;
