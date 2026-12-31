@@ -4,11 +4,6 @@
   "search": "canvas-suite: live canvases for Claude Code, where you and the AI work on the same file at the same time. What each canvas makes, and how to install them from one marketplace.",
   "soon": [
     {
-      "name": "dashboard-canvas",
-      "title": "Dashboards you arrange with the AI",
-      "text": "Put numbers, charts, tables and filters on one page, and share it as an HTML file that opens in any browser."
-    },
-    {
       "name": "flow-canvas",
       "title": "Data flows you build with the AI",
       "text": "Connect the steps that prepare your data, and see the rows at each step."

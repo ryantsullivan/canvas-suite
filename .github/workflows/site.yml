@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: ryantsullivan/canvas-design-system
-          ref: 785958022f0a3fe3cec03e0f59b9b919b8c1fbd1
+          ref: ebea14ff80a806b8511b40a79d187b443e0aef2d
           path: design
       - uses: actions/setup-node@v4
         with:
@@ -38,7 +38,7 @@ jobs:
       - name: Get the canvases that have a site
         run: |
           mkdir canvases
-          for name in doc-canvas deck-canvas sheet-canvas design-canvas motion-canvas; do
+          for name in doc-canvas deck-canvas sheet-canvas dashboard-canvas design-canvas motion-canvas; do
             answer=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 "https://ryantsullivan.github.io/$name/")
             case $answer in
               200) git clone -q --depth 1 --branch main "https://github.com/ryantsullivan/$name.git" "canvases/$name" ;;
