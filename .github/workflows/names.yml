@@ -1,0 +1,51 @@
+name: Names
+
+# No company, client or work environment is named here. This looks for the names in the secret FORBIDDEN_TERMS in files,
+# commit messages, branch names and the text of pull requests. It runs again when a pull request's title or description
+# is edited. The script and docs/PLUGIN.md in canvas-design-system say what the secret holds.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  names:
+    name: No names that must stay out
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FORBIDDEN_TERMS: ${{ secrets.FORBIDDEN_TERMS }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: suite
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ryantsullivan/canvas-design-system
+          ref: 12d53a6c59c520a624caf79aa200ab0a8d96ece9
+          path: design
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Commit messages, branch name and pull request text
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          {
+            # Without the commit before it, every message is looked at.
+            if git -C suite cat-file -e "$BASE^{commit}" 2>/dev/null; then range="$BASE..HEAD"; else range=HEAD; fi
+            git -C suite log --format=%B "$range"
+            printf '%s\n%s\n%s\n' "$BRANCH" "$TITLE" "$BODY"
+          } | node design/plugin/names.mjs suite --stdin
+      - name: Tracked files
+        run: node design/plugin/names.mjs suite
