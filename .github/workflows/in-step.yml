@@ -1,0 +1,68 @@
+name: In step
+
+# Once a day: compares the release and the documentation site of each canvas, this marketplace and its page, and the
+# copy of canvas-design-system that each canvas has. When something is behind, one issue here says what, and it closes
+# by itself. The part that reads other code cannot write anything.
+on:
+  schedule:
+    - cron: '41 12 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths: [scripts/in-step.mjs, scripts/in-step.test.mjs, scripts/tell.mjs, .github/workflows/in-step.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: in-step-${{ github.ref }}
+
+jobs:
+  compare:
+    name: Look for what is behind
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      behind: ${{ steps.compare.outputs.behind }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: suite
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ryantsullivan/canvas-design-system
+          ref: 4fe2c4fb02904e5d88e89242a0fd156cdddc8f89
+          path: design
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test the check itself
+        if: github.event_name == 'pull_request'
+        run: node --test suite/scripts/in-step.test.mjs
+      - name: Compare
+        id: compare
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: mkdir clones && node suite/scripts/in-step.mjs clones design
+
+  tell:
+    name: Keep the issue up to date
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: compare
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/tell.mjs
+        env:
+          BEHIND: ${{ needs.compare.outputs.behind }}
+          GITHUB_TOKEN: ${{ github.token }}
