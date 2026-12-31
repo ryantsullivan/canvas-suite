@@ -90,6 +90,21 @@ canvas, by `plugin/suite.mjs` in canvas-design-system. It is built again when th
 the sections Install, Good to know and When something is wrong by their names, so keep those. `soon` in `site/site.json`
 says what is coming.
 
+Once a day, `scripts/in-step.mjs` compares what should agree, and an issue here called "Something is behind" says what
+does not. It closes by itself once all is well. Each thing first gets some time to follow:
+
+| What is compared                                                                         | Time to follow |
+| ---------------------------------------------------------------------------------------- | -------------- |
+| What people can notice on main of a canvas, and its newest release                       | 3 days         |
+| A released canvas, and this list                                                         | 1 day          |
+| The README of a canvas, and its documentation site                                       | 3 hours        |
+| The page of the suite, which is built every day                                          | 2 days         |
+| The shared code of canvas-design-system, and the copy in each canvas and what runs here | 7 days         |
+
+It also says when the last try of installing every plugin failed, or a site does not open. A canvas that is not in the
+marketplace yet has to be in `CANVASES` in that script. GitHub stops daily runs in a repository without any commit for
+60 days, and sends a message before it does.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Each plugin has its own license in its repository.
